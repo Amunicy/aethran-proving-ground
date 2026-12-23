@@ -46,7 +46,19 @@ def mode(values: list[float]) -> float:
     candidates = [val for val, cnt in counts.items() if cnt == max_count]
     return min(candidates)
 
+
 def range(nums: list[float]) -> float:
     if not nums:
         raise ValueError("range of empty list")
     return max(nums) - min(nums)
+
+
+def product(numbers: list[float]) -> float:
+    if not numbers:
+        return 1.0
+    result = 1.0
+    for x in numbers:
+        if not isinstance(x, (int, float)):
+            raise TypeError("non-numeric input")
+        result *= x
+    return result
