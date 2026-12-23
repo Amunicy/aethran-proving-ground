@@ -1,3 +1,6 @@
+import math
+
+
 def add(a: float, b: float) -> float:
     return a + b
 
@@ -26,3 +29,9 @@ def variance(values: list[float]) -> float:
     mean = sum(values) / len(values)
     sq_devs = [(x - mean) ** 2 for x in values]
     return sum(sq_devs) / len(values)
+
+
+def stddev(values: list[float]) -> float:
+    if not values:
+        raise ValueError("stddev of empty list")
+    return math.sqrt(variance(values))
