@@ -11,6 +11,7 @@ def total(values: list[float]) -> float:
 
 
 def median(values: list[float]) -> float:
+    """Return median of numeric list, handles empty, even/odd."""
     if not values:
         raise ValueError("median of empty list")
     sorted_values = sorted(values)
