@@ -1,4 +1,4 @@
-from calc.stats import add, total, median, variance, stddev, mode
+from calc.stats import add, total, median, variance, stddev, mode, product
 
 
 def test_add():
@@ -80,18 +80,41 @@ def test_mode_tie_choose_smallest():
 def test_mode_normal():
     assert mode([1.0, 2.0, 2.0, 3.0]) == 2.0
 
+
 from calc.stats import range as calc_range
 
 def test_range_positive():
     assert calc_range([1.0, 5.0, 3.0]) == 4.0
-
 def test_range_negative():
     assert calc_range([-5.0, -1.0, -3.0]) == 4.0
-
 def test_range_empty():
     try:
         calc_range([])
     except ValueError:
+        pass
+    else:
+        assert False
+
+
+def test_product_empty():
+    assert product([]) == 1.0
+
+def test_product_single():
+    assert product([5.0]) == 5.0
+
+def test_product_multiple():
+    assert product([2.0, 3.0, 4.0]) == 24.0
+
+def test_product_with_zero():
+    assert product([2.0, 0.0, 5.0]) == 0.0
+
+def test_product_negative():
+    assert product([-2.0, 3.0]) == -6.0
+
+def test_product_type_error():
+    try:
+        product([1, "a"])
+    except TypeError:
         pass
     else:
         assert False
