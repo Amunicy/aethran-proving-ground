@@ -16,3 +16,13 @@ def median(values: list[float]) -> float:
         return sorted_values[mid]
     else:
         return (sorted_values[mid - 1] + sorted_values[mid]) / 2
+
+
+def variance(values: list[float]) -> float:
+    if not values:
+        raise ValueError("variance of empty list")
+    if len(values) == 1:
+        return 0.0
+    mean = sum(values) / len(values)
+    sq_devs = [(x - mean) ** 2 for x in values]
+    return sum(sq_devs) / len(values)
