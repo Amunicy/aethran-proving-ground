@@ -1,3 +1,3 @@
-from .stats import add, total, median
+from .stats import add, total, median, variance
 
-__all__ = ["add", "total", "median"]
+__all__ = ["add", "total", "median", "variance"]

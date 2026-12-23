@@ -1,4 +1,4 @@
-from calc.stats import add, total, median
+from calc.stats import add, total, median, variance
 
 
 def test_add():
@@ -20,6 +20,23 @@ def test_median_even():
 def test_median_empty():
     try:
         median([])
+    except ValueError:
+        pass
+    else:
+        assert False
+
+
+def test_variance_general():
+    assert variance([4.0, 4.0, 4.0, 4.0, 8.0, 8.0, 8.0, 8.0]) == 4.0
+
+
+def test_variance_single():
+    assert variance([5.0]) == 0.0
+
+
+def test_variance_empty():
+    try:
+        variance([])
     except ValueError:
         pass
     else:
