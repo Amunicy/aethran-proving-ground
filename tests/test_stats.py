@@ -1,4 +1,4 @@
-from calc.stats import add, total, median, variance
+from calc.stats import add, total, median, variance, stddev
 
 
 def test_add():
@@ -41,3 +41,20 @@ def test_variance_empty():
         pass
     else:
         assert False
+
+
+def test_stddev_example():
+    assert stddev([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]) == 2.0
+
+
+def test_stddev_empty():
+    try:
+        stddev([])
+    except ValueError:
+        pass
+    else:
+        assert False
+
+
+def test_stddev_single():
+    assert stddev([42.0]) == 0.0
