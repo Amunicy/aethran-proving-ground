@@ -1,4 +1,4 @@
-from calc.stats import add, total, median, variance, stddev
+from calc.stats import add, total, median, variance, stddev, mode
 
 
 def test_add():
@@ -58,3 +58,24 @@ def test_stddev_empty():
 
 def test_stddev_single():
     assert stddev([42.0]) == 0.0
+
+
+def test_mode_empty():
+    try:
+        mode([])
+    except ValueError:
+        pass
+    else:
+        assert False
+
+
+def test_mode_single_value():
+    assert mode([1.0]) == 1.0
+
+
+def test_mode_tie_choose_smallest():
+    assert mode([1.0, 2.0, 2.0, 1.0]) == 1.0
+
+
+def test_mode_normal():
+    assert mode([1.0, 2.0, 2.0, 3.0]) == 2.0

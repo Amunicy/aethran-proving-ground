@@ -1,4 +1,5 @@
 import math
+from collections import Counter
 
 
 def add(a: float, b: float) -> float:
@@ -35,3 +36,12 @@ def stddev(values: list[float]) -> float:
     if not values:
         raise ValueError("stddev of empty list")
     return math.sqrt(variance(values))
+
+
+def mode(values: list[float]) -> float:
+    if not values:
+        raise ValueError("mode of empty list")
+    counts = Counter(values)
+    max_count = max(counts.values())
+    candidates = [val for val, cnt in counts.items() if cnt == max_count]
+    return min(candidates)
