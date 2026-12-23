@@ -79,3 +79,19 @@ def test_mode_tie_choose_smallest():
 
 def test_mode_normal():
     assert mode([1.0, 2.0, 2.0, 3.0]) == 2.0
+
+from calc.stats import range as calc_range
+
+def test_range_positive():
+    assert calc_range([1.0, 5.0, 3.0]) == 4.0
+
+def test_range_negative():
+    assert calc_range([-5.0, -1.0, -3.0]) == 4.0
+
+def test_range_empty():
+    try:
+        calc_range([])
+    except ValueError:
+        pass
+    else:
+        assert False

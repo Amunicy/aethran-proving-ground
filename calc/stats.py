@@ -45,3 +45,8 @@ def mode(values: list[float]) -> float:
     max_count = max(counts.values())
     candidates = [val for val, cnt in counts.items() if cnt == max_count]
     return min(candidates)
+
+def range(nums: list[float]) -> float:
+    if not nums:
+        raise ValueError("range of empty list")
+    return max(nums) - min(nums)
