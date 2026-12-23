@@ -1,3 +1,3 @@
-from .stats import add, total, median, variance, stddev, mode
+from .stats import add, total, median, variance, stddev, mode, range
 
-__all__ = ["add", "total", "median", "variance", "stddev", "mode"]
+__all__ = ["add", "total", "median", "variance", "stddev", "mode", "range"]
