@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "toolchain": [
+    { "kind": "git" },
+    { "kind": "python", "version": "3.12" }
+  ]
+}
