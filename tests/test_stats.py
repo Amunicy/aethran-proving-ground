@@ -118,3 +118,22 @@ def test_product_type_error():
         pass
     else:
         assert False
+
+from calc.stats import clamp
+
+def test_clamp_below():
+    assert clamp(5.0, 1.0, 3.0) == 3.0
+
+def test_clamp_above():
+    assert clamp(0.5, 1.0, 3.0) == 1.0
+
+def test_clamp_inside():
+    assert clamp(2.0, 1.0, 3.0) == 2.0
+
+def test_clamp_invalid_range():
+    try:
+        clamp(2.0, 3.0, 1.0)
+    except ValueError:
+        pass
+    else:
+        assert False
