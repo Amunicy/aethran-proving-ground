@@ -1,14 +1,13 @@
 import math
 from collections import Counter
 
+__all__ = ["add", "total", "median", "variance", "stddev", "mode", "range", "product", "sign"]
 
 def add(a: float, b: float) -> float:
     return a + b
 
-
 def total(values: list[float]) -> float:
     return sum(values)
-
 
 def median(values: list[float]) -> float:
     """Return median of numeric list, handles empty, even/odd."""
@@ -22,7 +21,6 @@ def median(values: list[float]) -> float:
     else:
         return (sorted_values[mid - 1] + sorted_values[mid]) / 2
 
-
 def variance(values: list[float]) -> float:
     if not values:
         raise ValueError("variance of empty list")
@@ -32,12 +30,10 @@ def variance(values: list[float]) -> float:
     sq_devs = [(x - mean) ** 2 for x in values]
     return sum(sq_devs) / len(values)
 
-
 def stddev(values: list[float]) -> float:
     if not values:
         raise ValueError("stddev of empty list")
     return math.sqrt(variance(values))
-
 
 def mode(values: list[float]) -> float:
     if not values:
@@ -47,12 +43,10 @@ def mode(values: list[float]) -> float:
     candidates = [val for val, cnt in counts.items() if cnt == max_count]
     return min(candidates)
 
-
 def range(nums: list[float]) -> float:
     if not nums:
         raise ValueError("range of empty list")
     return max(nums) - min(nums)
-
 
 def product(numbers: list[float]) -> float:
     if not numbers:
@@ -74,3 +68,11 @@ def clamp(value: float, low: float, high: float) -> float:
     if value > high:
         return high
     return value
+
+def sign(value: float) -> int:
+    if value > 0:
+        return 1
+    elif value < 0:
+        return -1
+    else:
+        return 0
