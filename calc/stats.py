@@ -63,3 +63,14 @@ def product(numbers: list[float]) -> float:
             raise TypeError("non-numeric input")
         result *= x
     return result
+
+
+def clamp(value: float, low: float, high: float) -> float:
+    """Clamp value to [low, high] range."""
+    if low > high:
+        raise ValueError("clamp: low > high")
+    if value < low:
+        return low
+    if value > high:
+        return high
+    return value
