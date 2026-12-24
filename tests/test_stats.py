@@ -137,3 +137,14 @@ def test_clamp_invalid_range():
         pass
     else:
         assert False
+
+from calc.stats import sign
+
+def test_sign_positive():
+    assert sign(3.5) == 1
+
+def test_sign_negative():
+    assert sign(-2.0) == -1
+
+def test_sign_zero():
+    assert sign(0.0) == 0
