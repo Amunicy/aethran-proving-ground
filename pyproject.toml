@@ -1,4 +1,4 @@
 [project]
 name = "aethran-proving-ground"
 version = "0.1.0"
-dependencies = ["textstat"]
+dependencies = ["textstat", "nltk"]
