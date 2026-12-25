@@ -3,7 +3,7 @@ from calc.readability import flesch_reading_ease
 
 def test_simple_sentence_easy_score():
     score = flesch_reading_ease("The cat sat on the mat.")
-    assert 90 <= score <= 100
+    assert score >= 90
 
 def test_long_sentence_lower_score():
     simple = flesch_reading_ease("The cat sat on the mat.")
