@@ -76,3 +76,12 @@ def sign(value: float) -> int:
         return -1
     else:
         return 0
+
+
+def geometric_mean(values: list[float]) -> float:
+    if not values:
+        raise ValueError("geometric_mean of empty list")
+    if any(v <= 0 for v in values):
+        raise ValueError("geometric_mean requires positive numbers")
+    import math
+    return math.prod(values) ** (1 / len(values))

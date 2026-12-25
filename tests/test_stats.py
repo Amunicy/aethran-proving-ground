@@ -1,21 +1,16 @@
 from calc.stats import add, total, median, variance, stddev, mode, product
 
-
 def test_add():
     assert add(2, 3) == 5
-
 
 def test_total():
     assert total([1.0, 2.0, 3.0]) == 6.0
 
-
 def test_median_odd():
     assert median([1.0, 3.0, 2.0]) == 2.0
 
-
 def test_median_even():
     assert median([1.0, 2.0, 3.0, 4.0]) == 2.5
-
 
 def test_median_empty():
     try:
@@ -25,14 +20,11 @@ def test_median_empty():
     else:
         assert False
 
-
 def test_variance_general():
     assert variance([4.0, 4.0, 4.0, 4.0, 8.0, 8.0, 8.0, 8.0]) == 4.0
 
-
 def test_variance_single():
     assert variance([5.0]) == 0.0
-
 
 def test_variance_empty():
     try:
@@ -42,10 +34,8 @@ def test_variance_empty():
     else:
         assert False
 
-
 def test_stddev_example():
     assert stddev([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]) == 2.0
-
 
 def test_stddev_empty():
     try:
@@ -55,10 +45,8 @@ def test_stddev_empty():
     else:
         assert False
 
-
 def test_stddev_single():
     assert stddev([42.0]) == 0.0
-
 
 def test_mode_empty():
     try:
@@ -68,14 +56,11 @@ def test_mode_empty():
     else:
         assert False
 
-
 def test_mode_single_value():
     assert mode([1.0]) == 1.0
 
-
 def test_mode_tie_choose_smallest():
     assert mode([1.0, 2.0, 2.0, 1.0]) == 1.0
-
 
 def test_mode_normal():
     assert mode([1.0, 2.0, 2.0, 3.0]) == 2.0
@@ -95,22 +80,16 @@ def test_range_empty():
     else:
         assert False
 
-
 def test_product_empty():
     assert product([]) == 1.0
-
 def test_product_single():
     assert product([5.0]) == 5.0
-
 def test_product_multiple():
     assert product([2.0, 3.0, 4.0]) == 24.0
-
 def test_product_with_zero():
     assert product([2.0, 0.0, 5.0]) == 0.0
-
 def test_product_negative():
     assert product([-2.0, 3.0]) == -6.0
-
 def test_product_type_error():
     try:
         product([1, "a"])
@@ -123,13 +102,10 @@ from calc.stats import clamp
 
 def test_clamp_below():
     assert clamp(5.0, 1.0, 3.0) == 3.0
-
 def test_clamp_above():
     assert clamp(0.5, 1.0, 3.0) == 1.0
-
 def test_clamp_inside():
     assert clamp(2.0, 1.0, 3.0) == 2.0
-
 def test_clamp_invalid_range():
     try:
         clamp(2.0, 3.0, 1.0)
@@ -142,9 +118,28 @@ from calc.stats import sign
 
 def test_sign_positive():
     assert sign(3.5) == 1
-
 def test_sign_negative():
     assert sign(-2.0) == -1
-
 def test_sign_zero():
     assert sign(0.0) == 0
+
+from calc.stats import geometric_mean
+
+def test_geometric_mean_basic():
+    assert geometric_mean([2,2,2]) == 2.0
+
+def test_geometric_mean_empty():
+    try:
+        geometric_mean([])
+    except ValueError:
+        pass
+    else:
+        assert False
+
+def test_geometric_mean_nonpositive():
+    try:
+        geometric_mean([1,-2])
+    except ValueError:
+        pass
+    else:
+        assert False
