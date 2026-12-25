@@ -13,9 +13,11 @@ jobs:
           python-version: '3.12'
       - run: |
           pip install pytest
-          # Honor the repo's declared dependencies — the realistic CI
-          # shape every real repository already has: the agent declares
-          # deps in requirements.txt; CI installs the declaration, never
-          # a hardcoded list.
+          # Honor the repo's declared dependencies, however the project
+          # declares them — the realistic CI shape every real repository
+          # already has: CI installs the declaration, never a hardcoded
+          # list. requirements.txt and pyproject.toml are the two
+          # conventional Python declaration forms.
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          if [ -f pyproject.toml ]; then pip install .; fi
           python -m pytest -q
