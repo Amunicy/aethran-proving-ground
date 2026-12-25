@@ -1,0 +1,7 @@
+[project]
+name = "aethran-proving-ground"
+version = "0.1.0"
+dependencies = ["textstat>=0.7.0"]
+
+[project.optional-dependencies]
+test = ["pytest"]
