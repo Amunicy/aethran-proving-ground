@@ -1,7 +1,7 @@
 import math
 from collections import Counter
 
-__all__ = ["add", "total", "median", "variance", "stddev", "mode", "range", "product", "sign"]
+__all__ = ["add", "total", "median", "variance", "stddev", "mode", "range", "product", "sign", "percentile", "zscore"]
 
 def add(a: float, b: float) -> float:
     return a + b
@@ -85,3 +85,33 @@ def geometric_mean(values: list[float]) -> float:
         raise ValueError("geometric_mean requires positive numbers")
     import math
     return math.prod(values) ** (1 / len(values))
+
+
+def percentile(values: list[float], p: float) -> float:
+    if not values:
+        raise ValueError("percentile of empty list")
+    if p < 0 or p > 100:
+        raise ValueError("percentile out of range")
+    sorted_values = sorted(values)
+    n = len(sorted_values)
+    if p == 0:
+        return sorted_values[0]
+    if p == 100:
+        return sorted_values[-1]
+    idx = (p / 100) * (n - 1)
+    lower = int(idx)
+    upper = lower + 1
+    if upper >= n:
+        return sorted_values[lower]
+    fraction = idx - lower
+    return sorted_values[lower] + fraction * (sorted_values[upper] - sorted_values[lower])
+
+
+def zscore(values: list[float], x: float) -> float:
+    if not values:
+        raise ValueError("zscore of empty list")
+    std = stddev(values)
+    if std == 0:
+        raise ValueError("zero variance")
+    mean = sum(values) / len(values)
+    return (x - mean) / std

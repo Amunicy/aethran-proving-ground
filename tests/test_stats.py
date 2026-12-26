@@ -1,4 +1,4 @@
-from calc.stats import add, total, median, variance, stddev, mode, product
+from calc.stats import add, total, median, variance, stddev, mode, product, percentile, zscore
 
 def test_add():
     assert add(2, 3) == 5
@@ -139,6 +139,51 @@ def test_geometric_mean_empty():
 def test_geometric_mean_nonpositive():
     try:
         geometric_mean([1,-2])
+    except ValueError:
+        pass
+    else:
+        assert False
+
+
+def test_percentile_general():
+    assert percentile([1.0, 2.0, 3.0, 4.0, 5.0], 50) == 3.0
+
+def test_percentile_empty():
+    try:
+        percentile([], 50)
+    except ValueError:
+        pass
+    else:
+        assert False
+
+def test_percentile_out_of_range():
+    try:
+        percentile([1.0, 2.0], 101)
+    except ValueError:
+        pass
+    else:
+        assert False
+
+def test_percentile_interpolation():
+    assert percentile([1.0, 3.0], 50) == 2.0
+    assert percentile([1.0, 2.0, 3.0], 50) == 2.0
+    # strict between, e.g. 25th of [1,3] -> 1.5
+    assert percentile([1.0, 3.0], 25) == 1.5
+
+def test_zscore_general():
+    assert zscore([1.0, 2.0, 3.0], 2.0) == 0.0
+
+def test_zscore_empty():
+    try:
+        zscore([], 0.0)
+    except ValueError:
+        pass
+    else:
+        assert False
+
+def test_zscore_zero_variance():
+    try:
+        zscore([5.0, 5.0, 5.0], 5.0)
     except ValueError:
         pass
     else:
