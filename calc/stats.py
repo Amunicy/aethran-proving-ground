@@ -87,24 +87,40 @@ def geometric_mean(values: list[float]) -> float:
     return math.prod(values) ** (1 / len(values))
 
 
-def percentile(values: list[float], p: float) -> float:
+def percentile(values: list[float], p: float, *, method: str = "linear") -> float:
     if not values:
         raise ValueError("percentile of empty list")
     if p < 0 or p > 100:
         raise ValueError("percentile out of range")
+    if method not in ("linear", "lower", "higher", "nearest", "midpoint"):
+        raise ValueError("unknown method")
     sorted_values = sorted(values)
     n = len(sorted_values)
     if p == 0:
         return sorted_values[0]
     if p == 100:
         return sorted_values[-1]
-    idx = (p / 100) * (n - 1)
-    lower = int(idx)
-    upper = lower + 1
-    if upper >= n:
-        return sorted_values[lower]
-    fraction = idx - lower
-    return sorted_values[lower] + fraction * (sorted_values[upper] - sorted_values[lower])
+    h = (p / 100) * (n - 1)
+    if method == "lower":
+        return sorted_values[int(h)]
+    elif method == "higher":
+        return sorted_values[int(h) + 1] if h % 1 != 0 else sorted_values[int(h)]
+    elif method == "nearest":
+        idx = int(h + 0.5)  # rounds .5 upward
+        return sorted_values[min(idx, n-1)]
+    elif method == "midpoint":
+        lo = int(h)
+        hi = lo + 1
+        if hi >= n:
+            return sorted_values[lo]
+        return (sorted_values[lo] + sorted_values[hi]) / 2
+    else:  # linear
+        lower = int(h)
+        upper = lower + 1
+        if upper >= n:
+            return sorted_values[lower]
+        fraction = h - lower
+        return sorted_values[lower] + fraction * (sorted_values[upper] - sorted_values[lower])
 
 
 def zscore(values: list[float], x: float) -> float:
