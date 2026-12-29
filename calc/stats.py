@@ -152,13 +152,17 @@ def weighted_percentile(values: list[float], weights: list[float], p: float) -> 
     q = (p / 100) * total_w
     cum = 0.0
     first_pos = None
+    last_pos = None
     for v, w in pairs:
         if w > 0:
             if first_pos is None:
                 first_pos = v
+            last_pos = v
             if p == 0:
                 return first_pos
             cum += w
-            if cum >= q or p == 100:
+            if cum >= q:
                 return v
+    if p == 100:
+        return last_pos
     return pairs[-1][0] if pairs else 0.0
