@@ -1,7 +1,7 @@
 import math
 from collections import Counter
 
-__all__ = ["add", "total", "median", "variance", "stddev", "mode", "range", "product", "sign", "percentile", "zscore"]
+__all__ = ["add", "total", "median", "variance", "stddev", "mode", "range", "product", "sign", "percentile", "zscore", "weighted_percentile"]
 
 def add(a: float, b: float) -> float:
     return a + b
@@ -87,7 +87,7 @@ def geometric_mean(values: list[float]) -> float:
     return math.prod(values) ** (1 / len(values))
 
 
-def percentile(values: list[float], p: float) -> float:
+def percentile(values: list[float], p: float, *, method: str = "linear") -> float:
     if not values:
         raise ValueError("percentile of empty list")
     if p < 0 or p > 100:
@@ -98,13 +98,55 @@ def percentile(values: list[float], p: float) -> float:
         return sorted_values[0]
     if p == 100:
         return sorted_values[-1]
-    idx = (p / 100) * (n - 1)
-    lower = int(idx)
-    upper = lower + 1
-    if upper >= n:
-        return sorted_values[lower]
-    fraction = idx - lower
-    return sorted_values[lower] + fraction * (sorted_values[upper] - sorted_values[lower])
+    h = (p / 100) * (n - 1)
+    if method == "linear":
+        lower = int(h)
+        upper = lower + 1
+        if upper >= n:
+            return sorted_values[lower]
+        fraction = h - lower
+        return sorted_values[lower] + fraction * (sorted_values[upper] - sorted_values[lower])
+    if method == "lower":
+        return sorted_values[int(math.floor(h))]
+    if method == "higher":
+        return sorted_values[int(math.ceil(h))]
+    if method == "nearest":
+        # Exact .5 fractions round upward for non-negative h.
+        return sorted_values[int(math.floor(h + 0.5))]
+    if method == "midpoint":
+        lower = int(math.floor(h))
+        upper = int(math.ceil(h))
+        return (sorted_values[lower] + sorted_values[upper]) / 2
+    raise ValueError("unknown percentile method")
+
+
+def weighted_percentile(values: list[float], weights: list[float], p: float) -> float:
+    if len(values) != len(weights):
+        raise ValueError("mismatched lengths")
+    if p < 0 or p > 100:
+        raise ValueError("percentile out of range")
+    total_weight = 0.0
+    for w in weights:
+        if isinstance(w, bool) or not isinstance(w, (int, float)):
+            raise TypeError("non-numeric weight")
+        if w < 0:
+            raise ValueError("negative weight")
+        total_weight += w
+    if total_weight <= 0:
+        raise ValueError("total weight must be positive")
+    pairs = sorted(zip(values, weights), key=lambda item: item[0])
+    positive = [(v, w) for v, w in pairs if w > 0]
+    if p == 0:
+        return positive[0][0]
+    if p == 100:
+        return positive[-1][0]
+    q = (p / 100) * total_weight
+    cumulative = 0.0
+    for value, weight in positive:
+        cumulative += weight
+        if cumulative >= q:
+            return value
+    return positive[-1][0]
 
 
 def zscore(values: list[float], x: float) -> float:
