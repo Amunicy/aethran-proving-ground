@@ -1,4 +1,4 @@
-from calc.stats import add, total, median, variance, stddev, mode, product, percentile, zscore
+from calc.stats import add, total, median, variance, stddev, mode, product, percentile, zscore, robust_trimmed_mean
 
 def test_add():
     assert add(2, 3) == 5
@@ -188,3 +188,44 @@ def test_zscore_zero_variance():
         pass
     else:
         assert False
+
+from calc.stats import robust_trimmed_mean
+
+def test_trimmed_mean_ordinary():
+    assert robust_trimmed_mean([1,2,3,4,5], 0.2) == 3.0
+
+def test_trimmed_mean_trim_zero():
+    assert robust_trimmed_mean([1,2,3], 0) == 2.0
+
+def test_trimmed_mean_empty():
+    try:
+        robust_trimmed_mean([], 0.1)
+    except ValueError:
+        pass
+    else:
+        assert False
+
+def test_trimmed_mean_invalid_trim():
+    try:
+        robust_trimmed_mean([1,2,3], 0.6)
+    except ValueError:
+        pass
+    else:
+        assert False
+
+def test_trimmed_mean_nonfinite():
+    try:
+        robust_trimmed_mean([1, float('nan')], 0.1)
+    except TypeError:
+        pass
+    else:
+        assert False
+
+def test_trimmed_mean_boolean():
+    try:
+        robust_trimmed_mean([1,2,3], True)
+    except ValueError:
+        pass
+    else:
+        assert False
+
