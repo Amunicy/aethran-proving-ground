@@ -188,3 +188,101 @@ def test_zscore_zero_variance():
         pass
     else:
         assert False
+
+
+from calc.stats import weighted_percentile
+
+
+def test_percentile_methods_basic():
+    values = [1.0, 3.0]
+    assert percentile(values, 25) == 1.5
+    assert percentile(values, 25, method="linear") == 1.5
+    assert percentile(values, 25, method="lower") == 1.0
+    assert percentile(values, 25, method="higher") == 3.0
+    assert percentile(values, 25, method="nearest") == 1.0
+    assert percentile(values, 25, method="midpoint") == 2.0
+
+
+def test_percentile_nearest_half_rounds_up():
+    assert percentile([1.0, 3.0], 50, method="nearest") == 3.0
+
+
+def test_percentile_unknown_method():
+    try:
+        percentile([1.0, 2.0], 50, method="nope")
+    except ValueError:
+        pass
+    else:
+        assert False
+
+
+def test_weighted_percentile_documented():
+    values = [10.0, 20.0, 30.0]
+    weights = [1.0, 1.0, 2.0]
+    assert weighted_percentile(values, weights, 0) == 10.0
+    assert weighted_percentile(values, weights, 25) == 10.0
+    assert weighted_percentile(values, weights, 50) == 20.0
+    assert weighted_percentile(values, weights, 75) == 30.0
+    assert weighted_percentile(values, weights, 100) == 30.0
+
+
+def test_weighted_percentile_zero_weight_endpoints():
+    values = [5.0, 10.0, 20.0, 30.0]
+    weights = [0.0, 1.0, 0.0, 2.0]
+    # Zero-weight 5.0 and 20.0 contribute no mass; endpoints use positive weights only.
+    assert weighted_percentile(values, weights, 0) == 10.0
+    assert weighted_percentile(values, weights, 100) == 30.0
+    # total_weight=3, q(25)=0.75 covered by 10; q(50)=1.5 covered by 30.
+    assert weighted_percentile(values, weights, 25) == 10.0
+    assert weighted_percentile(values, weights, 50) == 30.0
+
+
+def test_weighted_percentile_length_mismatch():
+    try:
+        weighted_percentile([1.0, 2.0], [1.0], 50)
+    except ValueError:
+        pass
+    else:
+        assert False
+
+
+def test_weighted_percentile_negative_weight():
+    try:
+        weighted_percentile([1.0, 2.0], [1.0, -0.5], 50)
+    except ValueError:
+        pass
+    else:
+        assert False
+
+
+def test_weighted_percentile_all_zero_weights():
+    try:
+        weighted_percentile([1.0, 2.0], [0.0, 0.0], 50)
+    except ValueError:
+        pass
+    else:
+        assert False
+
+
+def test_weighted_percentile_out_of_range_p():
+    try:
+        weighted_percentile([1.0, 2.0], [1.0, 1.0], -1)
+    except ValueError:
+        pass
+    else:
+        assert False
+    try:
+        weighted_percentile([1.0, 2.0], [1.0, 1.0], 101)
+    except ValueError:
+        pass
+    else:
+        assert False
+
+
+def test_weighted_percentile_non_numeric_weight():
+    try:
+        weighted_percentile([1.0, 2.0], [1.0, "x"], 50)
+    except TypeError:
+        pass
+    else:
+        assert False
