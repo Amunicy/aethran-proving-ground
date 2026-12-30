@@ -1,7 +1,7 @@
 import math
 from collections import Counter
 
-__all__ = ["add", "total", "median", "variance", "stddev", "mode", "range", "product", "sign", "percentile", "zscore"]
+__all__ = ["add", "total", "median", "variance", "stddev", "mode", "range", "product", "sign", "percentile", "zscore", "weighted_percentile"]
 
 def add(a: float, b: float) -> float:
     return a + b
@@ -87,24 +87,95 @@ def geometric_mean(values: list[float]) -> float:
     return math.prod(values) ** (1 / len(values))
 
 
-def percentile(values: list[float], p: float) -> float:
+def percentile(values: list[float], p: float, *, method: str = "linear") -> float:
     if not values:
         raise ValueError("percentile of empty list")
     if p < 0 or p > 100:
         raise ValueError("percentile out of range")
+    if method not in ("linear", "lower", "higher", "nearest", "midpoint"):
+        raise ValueError("unknown percentile method")
     sorted_values = sorted(values)
     n = len(sorted_values)
     if p == 0:
         return sorted_values[0]
     if p == 100:
         return sorted_values[-1]
-    idx = (p / 100) * (n - 1)
-    lower = int(idx)
-    upper = lower + 1
-    if upper >= n:
-        return sorted_values[lower]
-    fraction = idx - lower
-    return sorted_values[lower] + fraction * (sorted_values[upper] - sorted_values[lower])
+    h = (p / 100) * (n - 1)
+    lower_idx = int(math.floor(h))
+    upper_idx = int(math.ceil(h))
+    if upper_idx >= n:
+        upper_idx = n - 1
+    if lower_idx < 0:
+        lower_idx = 0
+
+    if method == "linear":
+        if upper_idx == lower_idx:
+            return sorted_values[lower_idx]
+        fraction = h - lower_idx
+        return sorted_values[lower_idx] + fraction * (
+            sorted_values[upper_idx] - sorted_values[lower_idx]
+        )
+    if method == "lower":
+        return sorted_values[lower_idx]
+    if method == "higher":
+        return sorted_values[upper_idx]
+    if method == "nearest":
+        # Exact .5 fractions round upward.
+        frac = h - math.floor(h)
+        if frac < 0.5:
+            nearest_idx = lower_idx
+        else:
+            nearest_idx = upper_idx
+        if nearest_idx >= n:
+            nearest_idx = n - 1
+        return sorted_values[nearest_idx]
+    # midpoint
+    return (sorted_values[lower_idx] + sorted_values[upper_idx]) / 2
+
+
+def weighted_percentile(values: list[float], weights: list[float], p: float) -> float:
+    if not isinstance(values, list) or not isinstance(weights, list):
+        raise TypeError("values and weights must be lists")
+    if len(values) != len(weights):
+        raise ValueError("values and weights length mismatch")
+    if p < 0 or p > 100:
+        raise ValueError("percentile out of range")
+    if len(values) == 0:
+        raise ValueError("weighted_percentile of empty list")
+
+    cleaned: list[tuple[float, float]] = []
+    for v, w in zip(values, weights):
+        if isinstance(w, bool) or not isinstance(w, (int, float)):
+            raise TypeError("non-numeric weight")
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+            raise TypeError("non-numeric value")
+        if w < 0:
+            raise ValueError("negative weight")
+        cleaned.append((float(v), float(w)))
+
+    total_weight = sum(w for _, w in cleaned)
+    if total_weight <= 0:
+        raise ValueError("total weight must be positive")
+
+    # Sort by value; zero-weight entries contribute no probability mass.
+    cleaned.sort(key=lambda pair: pair[0])
+    positive = [(v, w) for v, w in cleaned if w > 0]
+    if not positive:
+        raise ValueError("total weight must be positive")
+
+    if p == 0:
+        return positive[0][0]
+    if p == 100:
+        return positive[-1][0]
+
+    q = (p / 100) * total_weight
+    cumulative = 0.0
+    for value, weight in positive:
+        cumulative += weight
+        # First positive-weight cumulative position that covers q.
+        if cumulative >= q:
+            return value
+    return positive[-1][0]
 
 
 def zscore(values: list[float], x: float) -> float:
