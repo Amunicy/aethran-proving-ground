@@ -87,24 +87,47 @@ def geometric_mean(values: list[float]) -> float:
     return math.prod(values) ** (1 / len(values))
 
 
-def percentile(values: list[float], p: float) -> float:
+def percentile(values: list[float], p: float, *, method: str = "linear") -> float:
     if not values:
         raise ValueError("percentile of empty list")
     if p < 0 or p > 100:
         raise ValueError("percentile out of range")
+    if method not in ("linear", "lower", "higher", "nearest", "midpoint"):
+        raise ValueError("unknown method")
     sorted_values = sorted(values)
     n = len(sorted_values)
     if p == 0:
         return sorted_values[0]
     if p == 100:
         return sorted_values[-1]
-    idx = (p / 100) * (n - 1)
-    lower = int(idx)
-    upper = lower + 1
-    if upper >= n:
-        return sorted_values[lower]
-    fraction = idx - lower
-    return sorted_values[lower] + fraction * (sorted_values[upper] - sorted_values[lower])
+    h = (p / 100) * (n - 1)
+    if method == "lower":
+        idx = int(h // 1)
+        return sorted_values[idx]
+    elif method == "higher":
+        idx = int(-(-h // 1))
+        if idx >= n:
+            idx = n - 1
+        return sorted_values[idx]
+    elif method == "nearest":
+        idx = int(h + 0.5)  # upward for .5
+        if idx >= n:
+            idx = n - 1
+        return sorted_values[idx]
+    elif method == "midpoint":
+        lower_idx = int(h // 1)
+        upper_idx = lower_idx + 1
+        if upper_idx >= n:
+            return sorted_values[lower_idx]
+        return (sorted_values[lower_idx] + sorted_values[upper_idx]) / 2
+    else:
+        # linear (default)
+        lower = int(h)
+        upper = lower + 1
+        if upper >= n:
+            return sorted_values[lower]
+        fraction = h - lower
+        return sorted_values[lower] + fraction * (sorted_values[upper] - sorted_values[lower])
 
 
 def zscore(values: list[float], x: float) -> float:
@@ -115,3 +138,30 @@ def zscore(values: list[float], x: float) -> float:
         raise ValueError("zero variance")
     mean = sum(values) / len(values)
     return (x - mean) / std
+
+
+def weighted_percentile(values: list[float], weights: list[float], p: float) -> float:
+    if len(values) != len(weights):
+        raise ValueError("length mismatch")
+    if p < 0 or p > 100:
+        raise ValueError("percentile out of range")
+    for w in weights:
+        if not isinstance(w, (int, float)) or w < 0:
+            raise TypeError("invalid weight") if not isinstance(w, (int, float)) else ValueError("negative weight")
+    total_weight = sum(w for w in weights if w > 0)
+    if total_weight <= 0:
+        raise ValueError("zero total weight")
+    pairs = sorted(zip(values, weights))
+    # filter zero weights but keep order of positive
+    positive_pairs = [(v, w) for v, w in pairs if w > 0]
+    if p == 0:
+        return positive_pairs[0][0]
+    if p == 100:
+        return positive_pairs[-1][0]
+    q = (p / 100) * total_weight
+    cum = 0.0
+    for v, w in positive_pairs:
+        cum += w
+        if cum >= q:
+            return v
+    return positive_pairs[-1][0]
