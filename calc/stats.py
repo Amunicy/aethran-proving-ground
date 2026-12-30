@@ -1,7 +1,7 @@
 import math
 from collections import Counter
 
-__all__ = ["add", "total", "median", "variance", "stddev", "mode", "range", "product", "sign", "percentile", "zscore"]
+__all__ = ["add", "total", "median", "variance", "stddev", "mode", "range", "product", "sign", "percentile", "zscore", "weighted_percentile"]
 
 def add(a: float, b: float) -> float:
     return a + b
