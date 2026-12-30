@@ -1,7 +1,7 @@
 import math
 from collections import Counter
 
-__all__ = ["add", "total", "median", "variance", "stddev", "mode", "range", "product", "sign", "percentile", "zscore"]
+__all__ = ["add", "total", "median", "variance", "stddev", "mode", "range", "product", "sign", "percentile", "zscore", "robust_trimmed_mean"]
 
 def add(a: float, b: float) -> float:
     return a + b
@@ -115,3 +115,21 @@ def zscore(values: list[float], x: float) -> float:
         raise ValueError("zero variance")
     mean = sum(values) / len(values)
     return (x - mean) / std
+
+
+def robust_trimmed_mean(values, trim):
+    if not isinstance(trim, (int, float)) or isinstance(trim, bool):
+        raise TypeError("trim must be numeric")
+    if not (0 <= trim < 0.5) or not math.isfinite(trim):
+        raise ValueError("trim must be in [0, 0.5)")
+    if not values:
+        raise ValueError("values must be non-empty")
+    if any(not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v) for v in values):
+        raise TypeError("values must be finite numeric")
+    n = len(values)
+    k = int(n * trim)
+    if 2 * k >= n:
+        raise ValueError("trim removes all values")
+    sorted_v = sorted(values)
+    trimmed = sorted_v[k : n - k]
+    return sum(trimmed) / len(trimmed)

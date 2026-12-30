@@ -188,3 +188,25 @@ def test_zscore_zero_variance():
         pass
     else:
         assert False
+
+from calc.stats import robust_trimmed_mean
+
+def test_trimmed_mean_basic():
+    assert robust_trimmed_mean([1,2,3,4,5], 0.2) == 3.0
+
+def test_trimmed_mean_zero_trim():
+    assert robust_trimmed_mean([1,2,3], 0) == 2.0
+
+def test_trimmed_mean_errors():
+    try: robust_trimmed_mean([], 0.1)
+    except ValueError: pass
+    else: assert False
+    try: robust_trimmed_mean([1,2], 0.6)
+    except ValueError: pass
+    else: assert False
+    try: robust_trimmed_mean([1, float('nan')], 0)
+    except TypeError: pass
+    else: assert False
+    try: robust_trimmed_mean([1,2], True)
+    except TypeError: pass
+    else: assert False
