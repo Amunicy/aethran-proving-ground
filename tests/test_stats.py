@@ -188,3 +188,60 @@ def test_zscore_zero_variance():
         pass
     else:
         assert False
+
+
+from calc.stats import weighted_percentile
+
+
+def test_percentile_methods():
+    vals = [1.0, 3.0]
+    assert percentile(vals, 25, method="linear") == 1.5
+    assert percentile(vals, 25, method="lower") == 1.0
+    assert percentile(vals, 25, method="higher") == 3.0
+    assert percentile(vals, 25, method="nearest") == 1.0
+    assert percentile(vals, 25, method="midpoint") == 2.0
+    assert percentile(vals, 50, method="nearest") == 3.0
+
+
+def test_weighted_percentile_examples():
+    vals = [10.0, 20.0, 30.0]
+    wts = [1.0, 1.0, 2.0]
+    assert weighted_percentile(vals, wts, 0) == 10.0
+    assert weighted_percentile(vals, wts, 25) == 10.0
+    assert weighted_percentile(vals, wts, 50) == 20.0
+    assert weighted_percentile(vals, wts, 75) == 30.0
+    assert weighted_percentile(vals, wts, 100) == 30.0
+
+
+def test_weighted_percentile_zero_weight_ignored():
+    vals = [10.0, 99.0, 20.0]
+    wts = [1.0, 0.0, 1.0]
+    assert weighted_percentile(vals, wts, 0) == 10.0
+    assert weighted_percentile(vals, wts, 100) == 20.0
+
+
+def test_weighted_percentile_errors():
+    try:
+        weighted_percentile([1.0], [1.0, 2.0], 50)
+    except ValueError:
+        pass
+    else:
+        assert False
+    try:
+        weighted_percentile([1.0, 2.0], [-1.0, 1.0], 50)
+    except ValueError:
+        pass
+    else:
+        assert False
+    try:
+        weighted_percentile([1.0, 2.0], [0.0, 0.0], 50)
+    except ValueError:
+        pass
+    else:
+        assert False
+    try:
+        weighted_percentile([1.0], [1.0], 101)
+    except ValueError:
+        pass
+    else:
+        assert False
