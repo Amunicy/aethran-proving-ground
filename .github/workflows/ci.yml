@@ -12,7 +12,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: |
-          pip install pytest
           # Honor the repo's declared dependencies, however the project
           # declares them — the realistic CI shape every real repository
           # already has: CI installs the declaration, never a hardcoded
