@@ -1,7 +1,7 @@
 import math
 from collections import Counter
 
-__all__ = ["add", "total", "median", "variance", "stddev", "mode", "range", "product", "sign", "percentile", "zscore"]
+__all__ = ["add", "total", "median", "variance", "stddev", "mode", "range", "product", "sign", "percentile", "weighted_percentile", "zscore"]
 
 def add(a: float, b: float) -> float:
     return a + b
@@ -87,24 +87,75 @@ def geometric_mean(values: list[float]) -> float:
     return math.prod(values) ** (1 / len(values))
 
 
-def percentile(values: list[float], p: float) -> float:
+def percentile(values: list[float], p: float, *, method: str = "linear") -> float:
     if not values:
         raise ValueError("percentile of empty list")
     if p < 0 or p > 100:
         raise ValueError("percentile out of range")
+    if method not in ("linear", "lower", "higher", "nearest", "midpoint"):
+        raise ValueError("unknown method")
     sorted_values = sorted(values)
     n = len(sorted_values)
     if p == 0:
         return sorted_values[0]
     if p == 100:
         return sorted_values[-1]
-    idx = (p / 100) * (n - 1)
-    lower = int(idx)
-    upper = lower + 1
-    if upper >= n:
-        return sorted_values[lower]
-    fraction = idx - lower
-    return sorted_values[lower] + fraction * (sorted_values[upper] - sorted_values[lower])
+    h = (p / 100) * (n - 1)
+    if method == "linear":
+        lower = int(h)
+        upper = lower + 1
+        if upper >= n:
+            return sorted_values[lower]
+        fraction = h - lower
+        return sorted_values[lower] + fraction * (sorted_values[upper] - sorted_values[lower])
+    elif method == "lower":
+        idx = int(h // 1)
+        return sorted_values[idx]
+    elif method == "higher":
+        idx = int(h // 1) + (1 if h % 1 != 0 else 0)
+        if idx >= n:
+            idx = n - 1
+        return sorted_values[idx]
+    elif method == "nearest":
+        idx = int(h + 0.5)  # rounds .5 upward
+        if idx >= n:
+            idx = n - 1
+        return sorted_values[idx]
+    elif method == "midpoint":
+        lower_idx = int(h // 1)
+        upper_idx = lower_idx + 1
+        if upper_idx >= n:
+            upper_idx = n - 1
+        return (sorted_values[lower_idx] + sorted_values[upper_idx]) / 2
+
+
+def weighted_percentile(values: list[float], weights: list[float], p: float) -> float:
+    if len(values) != len(weights):
+        raise ValueError("length mismatch")
+    if p < 0 or p > 100:
+        raise ValueError("percentile out of range")
+    if not all(isinstance(w, (int, float)) and w >= 0 for w in weights):
+        raise TypeError("negative or non-numeric weight")
+    total_weight = sum(w for w in weights if w > 0)
+    if total_weight <= 0:
+        raise ValueError("zero total weight")
+    pairs = sorted(zip(values, weights), key=lambda x: x[0])
+    if p == 0:
+        for v, w in pairs:
+            if w > 0:
+                return v
+    if p == 100:
+        for v, w in reversed(pairs):
+            if w > 0:
+                return v
+    q = (p / 100) * total_weight
+    cum = 0.0
+    for v, w in pairs:
+        if w > 0:
+            cum += w
+            if cum >= q:
+                return v
+    return pairs[-1][0]
 
 
 def zscore(values: list[float], x: float) -> float:
