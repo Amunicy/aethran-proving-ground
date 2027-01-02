@@ -98,6 +98,67 @@ def test_product_type_error():
     else:
         assert False
 
+
+from calc.stats import percentile, weighted_percentile
+
+
+def test_percentile_methods():
+    values = [1.0, 3.0]
+    assert percentile(values, 25, method="linear") == 1.5
+    assert percentile(values, 25, method="lower") == 1.0
+    assert percentile(values, 25, method="higher") == 3.0
+    assert percentile(values, 25, method="nearest") == 1.0
+    assert percentile(values, 25, method="midpoint") == 2.0
+
+
+def test_percentile_nearest_half_up():
+    values = [1.0, 3.0]
+    assert percentile(values, 50, method="nearest") == 3.0
+
+
+def test_weighted_percentile_examples():
+    values = [10.0, 20.0, 30.0]
+    weights = [1.0, 1.0, 2.0]
+    assert weighted_percentile(values, weights, 0) == 10.0
+    assert weighted_percentile(values, weights, 25) == 10.0
+    assert weighted_percentile(values, weights, 50) == 20.0
+    assert weighted_percentile(values, weights, 75) == 30.0
+    assert weighted_percentile(values, weights, 100) == 30.0
+
+
+def test_weighted_zero_ignored():
+    values = [5.0, 10.0]
+    weights = [0.0, 1.0]
+    assert weighted_percentile(values, weights, 0) == 10.0
+    assert weighted_percentile(values, weights, 100) == 10.0
+
+
+def test_weighted_errors():
+    try:
+        weighted_percentile([1.0], [1.0, 2.0], 50)
+    except ValueError:
+        pass
+    else:
+        assert False
+    try:
+        weighted_percentile([1.0], [-1.0], 50)
+    except ValueError:
+        pass
+    else:
+        assert False
+    try:
+        weighted_percentile([1.0], [0.0], 50)
+    except ValueError:
+        pass
+    else:
+        assert False
+    try:
+        weighted_percentile([1.0], [1.0], 101)
+    except ValueError:
+        pass
+    else:
+        assert False
+
 from calc.stats import clamp
 
 def test_clamp_below():
